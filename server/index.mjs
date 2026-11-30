@@ -15,7 +15,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 try { process.loadEnvFile(path.join(root, '.env')); } catch { /* use the shell's environment */ }
 
 const PORT = Number(process.env.PORT) || 4317;
-const PUBLIC_URL = (process.env.QUICKEN_PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
+const PUBLIC_URL = (process.env.QUICKEN_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 const INVITE_CODE = process.env.QUICKEN_INVITE_CODE || '';
 const MAX_LIVE = 3;
 const meetings = new Map();

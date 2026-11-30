@@ -29,6 +29,10 @@ It prints a public link to send to people. The link works while the command is r
 
 In the call, someone clicks **Admit** when Quicken asks to join. Back on the page, **End meeting** makes Quicken speak a recap and leave; the notes then appear on the page.
 
+### A permanent address
+
+`npm run web` only works while your computer is on. To host it properly, `render.yaml` describes the service for [Render](https://render.com): sign in there, choose **New › Blueprint**, pick this repository, and paste the OpenAI and Recall keys when asked. You get a fixed address such as `https://quicken.onrender.com`. On the free plan the site sleeps after 15 idle minutes and takes about a minute to wake; meetings in progress keep it awake. The invite code is the `QUICKEN_INVITE_CODE` setting on the service.
+
 Without a Recall key, **Try it in this browser** runs the same moderator in a browser tab using that computer's microphone.
 
 ## 2. The Mac app: Quicken talks through your own Mac
@@ -72,6 +76,6 @@ npm run check    # type-check, build, test
 ## Not done yet
 
 - The bot has joined one real Google Meet call: it was admitted, reported speaking its opening and recap, and returned notes. Nobody spoke in that call, so hearing people and steering inside a real call are still unconfirmed. Both work with real audio in a browser tab.
-- The website runs from one computer through a temporary tunnel, so the link changes on every start and meetings in progress are lost if the server stops.
+- Meetings are kept in memory, so a meeting in progress is lost if the server restarts.
 - The Mac app is not notarized, so macOS asks people to confirm before opening it. Headphone mode with BlackHole is untested.
 - The transcript has no speaker names.

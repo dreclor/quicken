@@ -1,0 +1,23 @@
+# Hosts the Quicken website on Render (render.com) at a permanent address.
+# Render asks for the two keys when you create the service from this file.
+services:
+  - type: web
+    name: quicken
+    runtime: node
+    plan: free
+    branch: rebuild/spoken-moderator
+    # --ignore-scripts skips downloading Electron, which only the Mac app needs.
+    buildCommand: npm ci --include=dev --ignore-scripts && npx vite build
+    startCommand: node server/index.mjs
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: RECALL_API_KEY
+        sync: false
+      - key: RECALL_REGION
+        value: us-west-2
+      - key: QUICKEN_INVITE_CODE
+        value: chicken
