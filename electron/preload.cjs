@@ -1,22 +1,26 @@
 const { contextBridge, ipcRenderer } = require('electron');
-contextBridge.exposeInMainWorld('quickenDesktop', {
-  showMain: target => ipcRenderer.send('quicken:main', target),
-  onNavigate: listener => {
-    const handle = (_event, target) => listener(target);
-    ipcRenderer.on('quicken:navigate', handle);
-    return () => ipcRenderer.removeListener('quicken:navigate', handle);
-  },
-  setChickenExpanded: expanded => ipcRenderer.send('quicken:expand-chicken', expanded),
-  openAppleSettings: () => ipcRenderer.send('quicken:apple-settings'),
-  startMeetingAudio: () => ipcRenderer.send('quicken:start-meeting-audio'),
-  hideMeetingAudio: () => ipcRenderer.send('quicken:hide-meeting-audio'),
-  showChicken: () => ipcRenderer.send('quicken:chicken'),
-  closeChicken: () => ipcRenderer.send('quicken:hide-chicken'),
-  getDetection: () => ipcRenderer.invoke('quicken:get-detection'),
-  setDetection: enabled => ipcRenderer.send('quicken:set-detection', enabled),
-  onDetection: listener => {
-    const handle = (_event, state) => listener(state);
-    ipcRenderer.on('quicken:detection', handle);
-    return () => ipcRenderer.removeListener('quicken:detection', handle);
-  },
+
+const call = channel => (...args) => ipcRenderer.invoke(channel, ...args);
+const on = channel => handler => {
+  const listener = (_event, payload) => handler(payload);
+  ipcRenderer.on(channel, listener);
+  return () => ipcRenderer.removeListener(channel, listener);
+};
+
+contextBridge.exposeInMainWorld('quicken', {
+  status: call('quicken:status'),
+  start: call('quicken:start'),
+  meeting: call('quicken:meeting'),
+  secret: call('quicken:secret'),
+  heard: call('quicken:heard'),
+  spoke: call('quicken:spoke'),
+  mute: call('quicken:mute'),
+  end: call('quicken:end'),
+  finished: call('quicken:finished'),
+  reveal: call('quicken:reveal'),
+  open: call('quicken:open'),
+  saveKey: call('quicken:save-key'),
+  onSay: on('quicken:say'),
+  onState: on('quicken:state'),
+  onNotes: on('quicken:notes')
 });

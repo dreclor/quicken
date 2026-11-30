@@ -1,7 +1,5 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-export default defineConfig({
-  plugins: [react()],
-  server: { host: '127.0.0.1', port: 5173, proxy: { '/api': 'http://127.0.0.1:4317', '/socket': { target: 'ws://127.0.0.1:4317', ws: true } } },
-  build: { sourcemap: true }
-});
+
+// The windows load dist/index.html straight from disk, so asset paths must be relative.
+export default defineConfig({ base: './', plugins: [react()] });

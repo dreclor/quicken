@@ -1,36 +1,77 @@
 # Quicken 🐔
 
-A private meeting assistant for macOS. Quicken listens to your microphone and meeting audio, shows suggestions in the chicken overlay, and saves a transcript and notes.
+A moderator that speaks up in your video call. Quicken listens to the meeting, opens it by reading the goal and agenda, interrupts only when the group drifts, leaves a question unanswered, or agrees an action with no owner or date, and closes with a spoken recap. Afterwards you get notes and a transcript as a Markdown file.
 
-## Get started
+There are two ways to run it. Both use the same moderator.
 
-You need an **Apple Silicon Mac**, macOS 14.2+, Node.js 22.12+, Git, CMake, and Xcode with Swift 6.2+.
+## 1. The website: Quicken joins the call as a participant
 
-```sh
-npm ci
-npm run desktop
+Someone opens the Quicken page, pastes a meeting link, and Quicken asks to join the call. Nobody installs anything.
+
+You need Node.js 22+, an OpenAI API key, a [Recall.ai](https://www.recall.ai) API key (the service that puts the bot in the call), and `cloudflared` (`brew install cloudflared`). Recall rejects free addresses such as Gmail at sign-up; a school or work address is accepted. Use the region shown in your Recall dashboard's address.
+
+Put the keys in a `.env` file next to `package.json`:
+
+```
+OPENAI_API_KEY=...
+RECALL_API_KEY=...
+RECALL_REGION=us-west-2
 ```
 
-The first build compiles the native tools. Quicken uses **Apple AI** when available (macOS 26+ with Apple Intelligence enabled). Settings offers **Open Settings** or **Download Qwen** when it isn’t. Apple mode needs a **224 MB** speech download; Qwen plus speech is about **2.7 GB**. Both run locally without API keys.
-
-## Start a meeting
-
-1. Open Quicken, click **Start**. Use **Add agenda** first if you want to include one.
-2. Allow microphone and system audio access if macOS asks. Quicken uses your default microphone and captures meeting audio from your Mac.
-3. Read suggestions in the chicken overlay. End the meeting to generate and export notes.
-
-Use your regular microphone and speakers in Zoom or Meet. Suggestions are private text. Live meeting audio routing still needs validation.
-
-## Work on it
+Then:
 
 ```sh
-npm run check        # Build and tests
-npm run package:mac  # Create the standalone Mac app
+npm install
+npm run web
 ```
 
-Quit other copies of Quicken before launching a development build. The app has no automatic updater and is not yet notarized for public distribution.
+It prints a public link to send to people. The link works while the command is running and changes each time. Testers also need the invite code, which is `chicken` unless you set `QUICKEN_INVITE_CODE` in `.env`; capitals don't matter. The command also prints a second link with the code built in (`…/#code=chicken`), which skips the invite field. Notes are also saved in `data/notes`.
 
-- [Team workflow and updates](CONTRIBUTING.md)
-- [Detailed setup and reference](docs/SETUP.md)
-- [Test results and current limitations](BUILD_STATUS.md)
-- [Dependency and model notices](native/licenses/NOTICE)
+In the call, someone clicks **Admit** when Quicken asks to join. Back on the page, **End meeting** makes Quicken speak a recap and leave; the notes then appear on the page.
+
+Without a Recall key, **Try it in this browser** runs the same moderator in a browser tab using that computer's microphone.
+
+## 2. The Mac app: Quicken talks through your own Mac
+
+```sh
+npm install
+npm start            # run it
+npm run package      # build Quicken.dmg into release/, with your OpenAI key inside
+```
+
+With nothing else installed it runs in **speaker mode**: no headphones, Quicken talks through the Mac's speakers and your microphone carries it into the call. With [BlackHole 2ch](https://existential.audio/blackhole/) installed it uses **headphone mode**: choose "BlackHole 2ch" as the microphone in the call and wear headphones.
+
+## How it works
+
+```
+what is said in the meeting ─► OpenAI Realtime ─► transcript ─► "should Quicken speak?" (text model)
+                                                                          │ usually no
+Quicken's voice in the meeting ◄─ OpenAI Realtime reads it aloud ◄────────┘ a line to say
+```
+
+- `core/moderator.mjs` — when to speak, what to say, and the notes. Pure logic, tested.
+- `core/openai.mjs` — the only code that calls OpenAI.
+- `src/engine.ts` — the Realtime connection, plus the audio wiring for the bot and for the Mac app.
+- `server/` — the website's server and the Recall.ai calls. One process, state in memory.
+- `src/Web.tsx`, `src/Bot.tsx` — the page people use, and the page the bot shows and speaks from in the call.
+- `electron/`, `src/Setup.tsx`, `src/Chicken.tsx` — the Mac app.
+
+Quicken stays quiet for the first 25 seconds after the opening and at least 50 seconds between interruptions. While it talks it stops listening, so it never hears or interrupts itself.
+
+## Develop
+
+```sh
+npm test         # moderator logic, no network
+npm run replay   # a scripted meeting through the real models, no audio
+npm run web:local  # the website on http://localhost:4317 only
+npm run check    # type-check, build, test
+```
+
+`QUICKEN_SHOTS=<folder>` saves a picture of each window every 2 seconds. `QUICKEN_AUTOSTART="<goal>"` starts a meeting at launch and `QUICKEN_AUTOEND=<seconds>` ends it. Models and voice can be changed in `.env` (see `.env.example`).
+
+## Not done yet
+
+- The bot has joined one real Google Meet call: it was admitted, reported speaking its opening and recap, and returned notes. Nobody spoke in that call, so hearing people and steering inside a real call are still unconfirmed. Both work with real audio in a browser tab.
+- The website runs from one computer through a temporary tunnel, so the link changes on every start and meetings in progress are lost if the server stops.
+- The Mac app is not notarized, so macOS asks people to confirm before opening it. Headphone mode with BlackHole is untested.
+- The transcript has no speaker names.

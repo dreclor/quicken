@@ -1,7 +1,19 @@
-import React from 'react';
-import {createRoot} from 'react-dom/client';
-import {App} from './ui';
-import {BridgeView} from './ui-bridge';
-import {ChickenPopup} from './ui-popup';
+import { createRoot } from 'react-dom/client';
+import { Bot } from './Bot';
+import { Chicken } from './Chicken';
+import { Setup } from './Setup';
+import { Web } from './Web';
 import './style.css';
-createRoot(document.getElementById('root')!).render(location.pathname==='/bridge'?<BridgeView/>:location.pathname==='/popup'?<ChickenPopup/>:<App/>);
+
+// One bundle, four screens:
+//   Mac app:  the setup window, and the floating chicken (#chicken)
+//   Website:  the page people use (/), and the page the meeting bot shows (/bot)
+const inApp = 'quicken' in window;
+const screen = inApp
+  ? (location.hash === '#chicken' ? 'chicken' : 'setup')
+  : (location.pathname.startsWith('/bot') ? 'bot' : 'web');
+
+document.body.className = `${screen}-window`;
+createRoot(document.getElementById('root')!).render(
+  screen === 'chicken' ? <Chicken /> : screen === 'setup' ? <Setup /> : screen === 'bot' ? <Bot /> : <Web />
+);
