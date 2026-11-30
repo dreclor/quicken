@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS, askJson } from '../core/openai.mjs';
 import { Moderator, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
+import { loadEnv } from '../core/env.mjs';
 
-try { process.loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.env')); } catch {}
+loadEnv(path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 
 const config = { goal: 'Decide the launch date for the spring release', minutes: 30, agenda: parseAgenda('Beta status - 10\nLaunch date - 15\nCustomer announcement - 5') };
 

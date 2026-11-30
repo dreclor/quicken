@@ -5,10 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS, askJson, hasKey, keyWorks, realtimeSecret } from '../core/openai.mjs';
 import { Moderator, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
+import { loadEnv } from '../core/env.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
-try { process.loadEnvFile(path.join(root, '.env')); } catch { /* no .env: use the shell's environment */ }
+loadEnv(root);
 
 let setupWindow = null;
 let chickenWindow = null;

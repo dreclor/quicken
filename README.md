@@ -10,7 +10,7 @@ Someone opens the Quicken page, pastes a meeting link, and Quicken asks to join 
 
 You need Node.js 22+, an OpenAI API key, a [Recall.ai](https://www.recall.ai) API key (the service that puts the bot in the call), and `cloudflared` (`brew install cloudflared`). Recall rejects free addresses such as Gmail at sign-up; a school or work address is accepted. Use the region shown in your Recall dashboard's address.
 
-Put the keys in a `.env` file next to `package.json`:
+Put the keys in a `.env` file next to `package.json`. Quicken takes its OpenAI key only from this file and ignores any `OPENAI_API_KEY` set in your terminal, so it can't quietly spend another project's key:
 
 ```
 OPENAI_API_KEY=...

@@ -10,9 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { MODELS, askJson, hasKey, realtimeSecret } from '../core/openai.mjs';
 import { Moderator, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
 import { createBot, getBotState, hasRecall, leaveCall, validMeetingUrl } from './recall.mjs';
+import { loadEnv } from '../core/env.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-try { process.loadEnvFile(path.join(root, '.env')); } catch { /* use the shell's environment */ }
+loadEnv(root);
 
 const PORT = Number(process.env.PORT) || 4317;
 const PUBLIC_URL = (process.env.QUICKEN_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
