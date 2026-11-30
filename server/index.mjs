@@ -38,7 +38,7 @@ async function finish(meeting) {
     catch (error) { console.error('[quicken] notes failed:', error.message); }
   }
   const notes = meeting.notes || { recap: '', summary: 'Notes could not be generated; the transcript is below.', decisions: [], actions: [], openQuestions: [] };
-  meeting.markdown = notesMarkdown(meeting.config, notes, meeting.moderator.transcript, meeting.startedAt, Date.now());
+  meeting.markdown = notesMarkdown(meeting.config, notes, meeting.moderator.transcript, meeting.startedAt, Date.now(), meeting.timeZone);
   meeting.status = 'ended';
   try {
     const folder = path.join(root, 'data', 'notes');
@@ -81,7 +81,7 @@ const routes = {
     const meeting = {
       id: token(), viewKey: token(), botKey: token(), config, moderator: new Moderator(config, ask),
       status: 'joining', statusText: preview ? 'Preview: open the Quicken tab.' : 'Quicken is on its way to the call…',
-      botId: '', botCheckedAt: 0, startedAt: Date.now(), agendaLine: '', lastLine: '', endRequested: false, notes: null, markdown: ''
+      botId: '', botCheckedAt: 0, startedAt: Date.now(), timeZone: String(body.timeZone || '').slice(0, 64), agendaLine: '', lastLine: '', endRequested: false, notes: null, markdown: ''
     };
     const botUrl = `${PUBLIC_URL}/bot?m=${meeting.id}&k=${meeting.botKey}`;
     if (!preview) meeting.botId = await createBot({ meetingUrl: body.meetingUrl, pageUrl: botUrl, minutes: config.minutes });

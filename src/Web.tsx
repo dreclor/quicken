@@ -71,7 +71,7 @@ export function Web() {
     const tab = preview ? window.open('', '_blank') : null;
     setBusy(true);
     try {
-      const created = await api<Session & { previewUrl?: string }>('/meetings', { meetingUrl, goal, minutes, agendaText, code, preview });
+      const created = await api<Session & { previewUrl?: string }>('/meetings', { meetingUrl, goal, minutes, agendaText, code, preview, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       if (tab && created.previewUrl) tab.location.href = created.previewUrl;
       const next = { id: created.id, key: created.key };
       remember(next);

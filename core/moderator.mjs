@@ -212,12 +212,18 @@ function clock(ms) {
 }
 
 /** The Markdown file saved after the meeting. */
-export function notesMarkdown(config, notes, transcript, startedAt, endedAt) {
+function validZone(timeZone) {
+  try { new Intl.DateTimeFormat('en-US', { timeZone }); return timeZone || undefined; } catch { return undefined; }
+}
+
+/** `timeZone` is the reader's zone (for example "America/Los_Angeles"); without it the computer's own zone is used. */
+export function notesMarkdown(config, notes, transcript, startedAt, endedAt, timeZone) {
   const date = new Date(startedAt);
+  const zone = validZone(timeZone);
   const lines = [
     `# ${config.goal || 'Meeting'}`,
     '',
-    `${date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}, ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} · ${Math.max(1, Math.round((endedAt - startedAt) / 60_000))} min · moderated by Quicken`,
+    `${date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: zone })}, ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: zone })} · ${Math.max(1, Math.round((endedAt - startedAt) / 60_000))} min · moderated by Quicken`,
     '',
     '## Summary',
     '',

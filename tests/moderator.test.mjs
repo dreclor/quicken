@@ -119,6 +119,14 @@ describe('Moderator', () => {
 });
 
 describe('notesMarkdown', () => {
+  it('shows the time in the reader\'s time zone, and ignores a bad one', () => {
+    const at = Date.UTC(2026, 10, 30, 17, 26);
+    const notes = { summary: '', decisions: [], actions: [], openQuestions: [] };
+    expect(notesMarkdown({ goal: 'x' }, notes, [], at, at + 60_000, 'America/Los_Angeles')).toContain('November 30, 2026, 09:26 AM');
+    expect(notesMarkdown({ goal: 'x' }, notes, [], at, at + 60_000, 'UTC')).toContain('05:26 PM');
+    expect(() => notesMarkdown({ goal: 'x' }, notes, [], at, at + 60_000, 'Not/AZone')).not.toThrow();
+  });
+
   it('writes every section and the transcript', () => {
     const notes = { recap: '', summary: 'We picked a date.', decisions: ['Launch on March 14'], actions: [{ task: 'Tell customers', owner: 'Maya', due: 'Friday' }], openQuestions: [] };
     const text = notesMarkdown(config, notes, [{ at: 61_000, who: 'Meeting', text: 'March 14 then' }, { at: 70_000, who: 'Quicken', text: 'Who tells customers?' }], 0, 600_000);
