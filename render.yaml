@@ -5,7 +5,6 @@ services:
     name: quicken
     runtime: node
     plan: free
-    branch: rebuild/spoken-moderator
     # --ignore-scripts skips downloading Electron, which only the Mac app needs.
     buildCommand: npm ci --include=dev --ignore-scripts && npx vite build
     startCommand: node server/index.mjs
