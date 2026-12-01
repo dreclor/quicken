@@ -99,19 +99,20 @@ button.link { border: 0; background: none; padding: 0; color: var(--red-dark); t
 .live-wait { margin: 0; font-size: 16px; font-weight: 600; }
 .live.failed .live-wait { color: var(--red-dark); }
 
-/* The bot's video tile, shown in the call at 1280x720 */
-.tile { height: 100vh; display: flex; align-items: center; justify-content: center; gap: 5vw; padding: 6vw; }
-.tile-art { width: 30vw; height: 30vw; object-fit: contain; transform-origin: 50% 90%; filter: drop-shadow(0 1vw 1vw #2a252225); }
-.tile.speaking .tile-art { animation: talk .42s ease-in-out infinite alternate; }
-.tile-text { display: flex; flex-direction: column; gap: 1.6vw; max-width: 46vw; }
-.tile-name { font-size: 6vw; font-weight: 800; letter-spacing: -.2vw; line-height: 1; }
-.tile-name span { display: block; font-size: 2vw; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-top: .8vw; }
-.tile-status { display: flex; align-items: center; gap: 1vw; font-size: 2.4vw; font-weight: 700; }
-.tile-status .dot { width: 1.6vw; height: 1.6vw; }
-.tile-topic { font-size: 2.8vw; font-weight: 600; display: flex; flex-direction: column; }
-.tile-topic span { font-size: 1.6vw; color: var(--muted); }
-.tile-line { font-size: 2vw; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.tile-start { font-size: 2vw; padding: 1.2vw 2.4vw; align-self: flex-start; }
+/* The bot's video tile, shown in the call at 1280x720: Quicken's mark on its own red, nothing to read.
+   Sizes are in vw so it looks the same whatever size the call shows it at. */
+body.bot-window { background: var(--red); }
+.tile { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vw; background: var(--red); color: #fff; }
+.tile-mark { position: relative; width: 28vw; height: 28vw; margin-bottom: 1.4vw; border-radius: 50%; background: var(--paper); display: grid; place-items: center; }
+.tile-mark img { width: 66%; height: 66%; object-fit: contain; transform-origin: 50% 90%; }
+.tile.speaking .tile-mark img { animation: talk .42s ease-in-out infinite alternate; }
+.tile-wave { position: absolute; inset: 0; border-radius: 50%; border: .5vw solid var(--paper); opacity: 0; }
+.tile.speaking .tile-wave { animation: tile-wave 1.6s ease-out infinite; }
+.tile.speaking .tile-wave + .tile-wave { animation-delay: .8s; }
+@keyframes tile-wave { from { transform: scale(1); opacity: .7; } to { transform: scale(1.3); opacity: 0; } }
+.tile-name { font-size: 5vw; font-weight: 800; letter-spacing: -.15vw; line-height: 1; }
+.tile-status { font-size: 1.9vw; font-weight: 600; opacity: .8; max-width: 70vw; text-align: center; }
+.tile-start { font-size: 2vw; padding: 1.2vw 2.6vw; margin-top: 1.4vw; border-color: transparent; }
 
 /* The "History" button in the corner of the website */
 .history { position: fixed; left: 16px; bottom: 16px; z-index: 10; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }

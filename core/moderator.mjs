@@ -217,6 +217,22 @@ function validZone(timeZone) {
 }
 
 /** `timeZone` is the reader's zone (for example "America/Los_Angeles"); without it the computer's own zone is used. */
+// "Quicken, leave the call." Decided by plain matching, not a model, so it is instant and predictable.
+// Speech-to-text often mishears the name, so near-misses count too.
+const NAME = /\b(quicken|quickin|quickan|quickon|quiken|quikin|quiggin|quiggan|kwicken|kwikin|quick in|quick and|chicken)\b/;
+const LEAVE = /\b(leave|exit|hang up|drop off|log off|sign off|go away|get out|you can go|you may go|you can drop|you're dismissed|you are dismissed)\b/;
+const KEEP = /\b(don't|do not|dont|not|never|shouldn't|should not|can't|cannot|won't|before you|if you|when you|stay)\b/;
+
+/** True when someone tells Quicken, by name, to leave the call. */
+export function askedToLeave(text) {
+  const said = String(text || '').toLowerCase().replace(/[’`]/g, "'");
+  // One short instruction, not a long sentence that happens to contain both words.
+  if (said.split(/\s+/).filter(Boolean).length > 14) return false;
+  return NAME.test(said) && LEAVE.test(said) && !KEEP.test(said);
+}
+
+export const LEAVING_LINE = "Okay, I'm leaving the call. Your notes will be on the Quicken page.";
+
 export function notesMarkdown(config, notes, transcript, startedAt, endedAt, timeZone) {
   const date = new Date(startedAt);
   const zone = validZone(timeZone);

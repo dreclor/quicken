@@ -96,7 +96,7 @@ const STEPS: { title: string; text: string; scene: ReactNode }[] = [
   },
   {
     title: 'You get the notes',
-    text: 'Press End meeting. Quicken gives a short spoken recap and leaves, and the notes appear on this page to download.',
+    text: 'Press End meeting for a short spoken recap, or just say “Quicken, leave the call.” Either way it leaves, and the notes appear on this page to download.',
     scene: (
       <div className="guide-notes">
         <div className="guide-notes-title">Meeting notes</div>

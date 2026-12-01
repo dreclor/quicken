@@ -8,7 +8,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS, askJson, hasKey, realtimeSecret } from '../core/openai.mjs';
-import { Moderator, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
+import { LEAVING_LINE, Moderator, askedToLeave, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
 import { createBot, getBotState, hasRecall, leaveCall, validMeetingUrl } from './recall.mjs';
 import { loadEnv } from '../core/env.mjs';
 
@@ -117,7 +117,14 @@ const routes = {
   },
   'POST /api/bot/:id/secret': async () => ({ value: await realtimeSecret() }),
   'POST /api/bot/:id/heard': async ({ meeting, body }) => {
-    meeting.moderator.heard(String(body.text || '').slice(0, 2000));
+    const text = String(body.text || '').slice(0, 2000);
+    meeting.moderator.heard(text);
+    // "Quicken, leave the call": skip the usual check and go.
+    if (!meeting.endRequested && askedToLeave(text)) {
+      meeting.endRequested = true;
+      console.log('[quicken] asked to leave the call');
+      return { say: null, leave: LEAVING_LINE, agendaIndex: meeting.moderator.agendaIndex };
+    }
     let say = null;
     try { say = await meeting.moderator.consider(); } catch (error) { console.error('[quicken] live check failed:', error.message); }
     return { say, agendaIndex: meeting.moderator.agendaIndex };
@@ -135,8 +142,9 @@ const routes = {
     return { recap: meeting.notes?.recap || "That's the end of the meeting. Thanks, everyone." };
   },
   'POST /api/bot/:id/finished': async ({ meeting }) => {
-    await finish(meeting);
+    // Hang up first: writing the notes can take several seconds and nobody should wait on a silent bot.
     if (meeting.botId) await leaveCall(meeting.botId).catch(error => console.error('[quicken] leave failed:', error.message));
+    await finish(meeting);
     return {};
   }
 };

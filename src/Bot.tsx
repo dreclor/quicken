@@ -4,7 +4,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Engine, botRig, type Status } from './engine';
-import type { MeetingConfig } from './quicken';
 
 const params = new URLSearchParams(location.search);
 const id = params.get('m') || '';
@@ -22,10 +21,7 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
 const LABEL: Record<Status, string> = { connecting: 'Joining…', listening: 'Listening', speaking: 'Speaking', reconnecting: 'Reconnecting…', stopped: 'Meeting ended' };
 
 export function Bot() {
-  const [config, setConfig] = useState<MeetingConfig | null>(null);
   const [status, setStatus] = useState<Status>('connecting');
-  const [agendaIndex, setAgendaIndex] = useState(0);
-  const [line, setLine] = useState('');
   const [problem, setProblem] = useState('');
   const [waiting, setWaiting] = useState(preview);
   const engine = useRef<Engine | null>(null);
@@ -34,7 +30,6 @@ export function Bot() {
   const opening = useRef('');
 
   async function say(text: string, kind: 'open' | 'steer' | 'close') {
-    setLine(text);
     const ok = await engine.current?.speak(text);
     if (ok) await api('/spoke', { text, kind }).catch(() => {});
   }
@@ -48,6 +43,15 @@ export function Bot() {
     await api('/finished', {}).catch(() => {});
   }
 
+  /** Someone in the call said "Quicken, leave the call": a short goodbye, no recap, then go. */
+  async function leave(goodbye: string) {
+    if (ending.current) return;
+    ending.current = true;
+    if (!muted.current) await say(goodbye, 'close');
+    engine.current?.stop();
+    await api('/finished', {}).catch(() => {});
+  }
+
   async function start() {
     setWaiting(false);
     try {
@@ -57,9 +61,9 @@ export function Bot() {
         onStatus: setStatus,
         onHeard: async text => {
           if (ending.current) return;
-          const reply = await api<{ say: string | null; agendaIndex: number }>('/heard', { text }).catch(() => null);
+          const reply = await api<{ say: string | null; leave?: string; agendaIndex: number }>('/heard', { text }).catch(() => null);
           if (!reply) return;
-          setAgendaIndex(reply.agendaIndex);
+          if (reply.leave) { void leave(reply.leave); return; }
           if (reply.say && !muted.current && !ending.current) void say(reply.say, 'steer');
         }
       });
@@ -75,8 +79,7 @@ export function Bot() {
     let poll: ReturnType<typeof setInterval>;
     void (async () => {
       try {
-        const info = await api<{ config: MeetingConfig; opening: string; ended: boolean }>('');
-        setConfig(info.config);
+        const info = await api<{ opening: string; ended: boolean }>('');
         opening.current = info.opening;
         if (info.ended) { setStatus('stopped'); return; }
         if (!preview) void start();
@@ -84,7 +87,6 @@ export function Bot() {
           const state = await api<{ end: boolean; muted: boolean; agendaIndex: number }>('/poll').catch(() => null);
           if (!state) return;
           muted.current = state.muted;
-          setAgendaIndex(state.agendaIndex);
           if (state.end) void end();
         }, 2000);
       } catch (error) {
@@ -94,19 +96,17 @@ export function Bot() {
     return () => { clearInterval(poll); engine.current?.stop(); };
   }, []);
 
-  const agenda = config?.agenda ?? [];
-  const topic = agenda[agendaIndex]?.title ?? config?.goal ?? '';
-
+  // What people see as Quicken's video in the call: its mark on its own colour, nothing to read.
+  // Rings pulse out from the mark while it is speaking.
   return (
-    <div className={`tile ${status === 'speaking' ? 'speaking' : ''}`}>
-      <img className="tile-art" src="/chicken.png" alt="" />
-      <div className="tile-text">
-        <div className="tile-name">Quicken <span>AI moderator</span></div>
-        <div className="tile-status"><span className={`dot ${status}`} />{problem || LABEL[status]}</div>
-        {topic && <div className="tile-topic">{agenda.length > 0 && <span>{agendaIndex + 1} of {agenda.length}</span>}{topic}</div>}
-        {line && status === 'speaking' && <div className="tile-line">“{line}”</div>}
-        {waiting && <button className="primary tile-start" onClick={start}>Start preview</button>}
+    <div className={`tile ${status}`}>
+      <div className="tile-mark">
+        <span className="tile-wave" /><span className="tile-wave" />
+        <img src="/chicken.png" alt="" />
       </div>
+      <div className="tile-name">Quicken</div>
+      <div className="tile-status">{problem || LABEL[status]}</div>
+      {waiting && <button className="tile-start" onClick={start}>Start preview</button>}
     </div>
   );
 }

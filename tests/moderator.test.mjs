@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Moderator, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
+import { Moderator, notesMarkdown, openingLine, parseAgenda, askedToLeave } from '../core/moderator.mjs';
 
 const config = { goal: 'Pick a launch date', minutes: 30, agenda: parseAgenda('Beta status - 10\nLaunch date - 15') };
 
@@ -115,6 +115,18 @@ describe('Moderator', () => {
     const notes = await moderator.finish();
     expect(calls).toHaveLength(0);
     expect(notes.decisions).toEqual([]);
+  });
+});
+
+describe('askedToLeave', () => {
+  it('obeys a direct instruction, including misheard names', () => {
+    for (const said of ['Quicken, leave the call.', 'Quicken, please leave.', 'Okay Quicken you can go now', 'Quiggin, leave the meeting', 'Quick in, please hang up', 'Hey Quicken, can you drop off?', 'Thanks Quicken, you can leave now.'])
+      expect(askedToLeave(said), said).toBe(true);
+  });
+  it('ignores talk that is not an instruction to Quicken', () => {
+    for (const said of ['I have to leave the call in five minutes.', 'Quicken, don’t leave yet.', 'Should we ask Quicken to stay?', 'Quicken, what is next on the agenda?', 'Let us leave that for next week.', '',
+      'I think Quicken is useful and when the meeting is over we will all leave together and go for lunch at the new place'])
+      expect(askedToLeave(said), said).toBe(false);
   });
 });
 
