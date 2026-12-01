@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { Bot } from './Bot';
 import { Chicken } from './Chicken';
+import { History } from './History';
 import { Setup } from './Setup';
 import { Web } from './Web';
 import './style.css';
@@ -15,5 +16,5 @@ const screen = inApp
 
 document.body.className = `${screen}-window`;
 createRoot(document.getElementById('root')!).render(
-  screen === 'chicken' ? <Chicken /> : screen === 'setup' ? <Setup /> : screen === 'bot' ? <Bot /> : <Web />
+  screen === 'chicken' ? <Chicken /> : screen === 'setup' ? <Setup /> : screen === 'bot' ? <Bot /> : <><Web /><History /></>
 );

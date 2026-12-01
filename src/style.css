@@ -112,3 +112,21 @@ button.link { border: 0; background: none; padding: 0; color: var(--red-dark); t
 .tile-topic span { font-size: 1.6vw; color: var(--muted); }
 .tile-line { font-size: 2vw; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .tile-start { font-size: 2vw; padding: 1.2vw 2.4vw; align-self: flex-start; }
+
+/* The "History" button in the corner of the website */
+.history { position: fixed; left: 16px; bottom: 16px; z-index: 10; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.history-button { font-size: 13px; padding: 6px 12px; border-radius: 999px; color: var(--muted); }
+.history-card {
+  width: min(340px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  box-shadow: 0 10px 30px rgba(42, 37, 34, .12);
+}
+.history-card h2 { margin: 0 0 12px; font-size: 16px; }
+.history-card ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+.history-card li { position: relative; }
+.history-card li::before { content: ''; position: absolute; left: -20px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+.history-card strong { display: block; }
+.history-card p { margin: 2px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.history-date { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+/* On a phone the button would sit on top of the page's own buttons, so leave room for it. */
+@media (max-width: 720px) { body.web-window .setup { padding-bottom: 64px; } }
