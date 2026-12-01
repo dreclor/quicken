@@ -7,7 +7,7 @@ const STEPS: { date: string; title: string; text: string }[] = [
   {
     date: 'November 2',
     title: 'The first Quicken',
-    text: 'A Mac app for a school project. It ran its own AI on the laptop, which meant a 2.7 GB download, and it kept time, tracked open questions and showed a floating chicken. About 51,000 lines of code.'
+    text: 'A Mac app that ran its own AI on the laptop, which meant a 2.7 GB download, and it kept time, tracked open questions and showed a floating chicken. About 51,000 lines of code.'
   },
   {
     date: 'November 10',
