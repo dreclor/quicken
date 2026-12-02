@@ -73,12 +73,14 @@ const STEPS: { title: string; text: string; scene: ReactNode }[] = [
     )
   },
   {
-    title: 'It opens the meeting',
-    text: 'Quicken says the goal and the agenda out loud, so everyone starts in the same place.',
+    title: 'It joins quietly',
+    text: 'No introduction and no speech. Quicken takes its seat and listens while you get going.',
     scene: (
       <>
-        <Call quicken="here" speakingAt={0.4} />
-        <Said who="Quicken" at={0.5}>Hi everyone. Our goal today: decide the launch date. We have 30 minutes.</Said>
+        <Call quicken="here" />
+        <Said who="Ana" at={0.4}>Okay, let’s get started on the launch date.</Said>
+        <Said who="Ben" at={1.6}>I think we’re nearly ready.</Said>
+        <p className="guide-joined guide-rise" style={{ ...delay(2.8), alignSelf: 'center' }}>Quicken is listening</p>
       </>
     )
   },

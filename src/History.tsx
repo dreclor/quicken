@@ -18,7 +18,7 @@ const STEPS: { date: string; title: string; text: string }[] = [
   {
     date: 'November 14',
     title: 'Rebuilt to speak',
-    text: 'Started over with one goal: it should just work. Quicken now talks out loud. It opens the meeting, speaks up only on drift, an unanswered question, or a task with no owner or date, and closes with a recap. About 47,000 lines were removed and 2,600 written.'
+    text: 'Started over with one goal: it should just work. Quicken now talks out loud. It listens quietly, speaks up only on drift, an unanswered question, or a task with no owner or date, and closes with a recap. About 47,000 lines were removed and 2,600 written.'
   },
   {
     date: 'November 22',

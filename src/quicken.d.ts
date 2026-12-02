@@ -1,6 +1,6 @@
 export interface AgendaItem { title: string; minutes: number | null }
 export interface MeetingConfig { goal: string; minutes: number; agenda: AgendaItem[] }
-export interface MeetingInfo { config: MeetingConfig; micId: string; startedAt: number; opening: string }
+export interface MeetingInfo { config: MeetingConfig; micId: string; startedAt: number }
 export interface SavedNotes { file: string; markdown: string }
 
 declare global {

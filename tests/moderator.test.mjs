@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Moderator, notesMarkdown, openingLine, parseAgenda, askedToLeave } from '../core/moderator.mjs';
+import { Moderator, notesMarkdown, parseAgenda, askedToLeave } from '../core/moderator.mjs';
 
 const config = { goal: 'Pick a launch date', minutes: 30, agenda: parseAgenda('Beta status - 10\nLaunch date - 15') };
 
@@ -21,17 +21,6 @@ describe('parseAgenda', () => {
   });
   it('keeps a title that is only a number phrase', () => {
     expect(parseAgenda('Q3 numbers')).toEqual([{ title: 'Q3 numbers', minutes: null }]);
-  });
-});
-
-describe('openingLine', () => {
-  it('names the goal and agenda', () => {
-    const line = openingLine(config);
-    expect(line).toContain('Pick a launch date');
-    expect(line).toContain('Beta status and Launch date');
-  });
-  it('works with only a goal', () => {
-    expect(openingLine({ goal: 'Catch up', minutes: 15, agenda: [] })).toContain('15 minutes');
   });
 });
 

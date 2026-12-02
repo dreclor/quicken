@@ -2,7 +2,7 @@
 // Pure logic. The model call is passed in, so tests can run without a network.
 
 export const DEFAULTS = {
-  quietStartMs: 25_000,   // let people settle in after the opening
+  quietStartMs: 25_000,   // stay silent while people settle in
   minGapMs: 50_000,       // never steer twice in quick succession
   minWords: 4,            // ignore "yeah", "ok", coughs
   recentTurns: 30         // how much of the conversation the live check reads
@@ -22,24 +22,6 @@ export function parseAgenda(text) {
     });
 }
 
-function listJoin(items) {
-  if (items.length <= 1) return items.join('');
-  return items.slice(0, -1).join(', ') + ' and ' + items.at(-1);
-}
-
-/** What Quicken says to open the meeting. Built from the setup, no model call. */
-export function openingLine(config) {
-  const parts = ["Hi everyone, I'm Quicken, and I'll be moderating this meeting."];
-  if (config.goal) parts.push(`Our goal today: ${config.goal.replace(/[.\s]+$/, '')}.`);
-  const agenda = config.agenda || [];
-  if (agenda.length) {
-    parts.push(`We have ${config.minutes} minutes and ${agenda.length === 1 ? 'one item' : agenda.length + ' items'}: ${listJoin(agenda.map(item => item.title))}.`);
-    parts.push(`Let's start with ${agenda[0].title}.`);
-  } else {
-    parts.push(`We have ${config.minutes} minutes. I'll speak up if we drift or leave something unresolved. Go ahead.`);
-  }
-  return parts.join(' ');
-}
 
 const LIVE_SCHEMA = {
   type: 'object',

@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS, askJson } from '../core/openai.mjs';
-import { Moderator, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
+import { Moderator, notesMarkdown, parseAgenda } from '../core/moderator.mjs';
 import { loadEnv } from '../core/env.mjs';
 
 loadEnv(path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
@@ -36,8 +36,6 @@ const ask = ({ kind, ...rest }) => kind === 'live'
   : askJson({ model: MODELS.notes, maxTokens: 6000, fast: false, timeoutMs: 90_000, ...rest });
 const moderator = new Moderator(config, ask, { now: () => now });
 
-console.log(`QUICKEN (opening): ${openingLine(config)}\n`);
-moderator.spoke(openingLine(config), { steering: false });
 for (const [second, text] of script) {
   now = second * 1000;
   moderator.heard(text);

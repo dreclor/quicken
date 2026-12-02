@@ -158,7 +158,7 @@ export function Web() {
         <textarea rows={4} value={agendaText} onChange={event => setAgendaText(event.target.value)} placeholder={'Status of the beta - 10\nLaunch date - 15\nWho tells customers - 5'} />
       </label>
 
-      <p className="hint">Quicken will ask to join as a participant. Someone in the call clicks “Admit”, and it introduces itself.</p>
+      <p className="hint">Quicken will ask to join as a participant. Someone in the call clicks “Admit”, and it starts listening quietly.</p>
       {config && !config.recall && <p className="error">This server has no meeting-bot key yet, so Quicken can’t join calls. You can still try it in this browser.</p>}
       {error && <p className="error">{error}</p>}
 

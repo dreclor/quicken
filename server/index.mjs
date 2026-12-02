@@ -8,7 +8,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS, askJson, hasKey, realtimeSecret } from '../core/openai.mjs';
-import { LEAVING_LINE, Moderator, askedToLeave, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
+import { LEAVING_LINE, Moderator, askedToLeave, notesMarkdown, parseAgenda } from '../core/moderator.mjs';
 import { createBot, getBotState, hasRecall, leaveCall, validMeetingUrl } from './recall.mjs';
 import { loadEnv } from '../core/env.mjs';
 
@@ -31,7 +31,12 @@ function ask({ kind, instructions, input, schema }) {
 }
 
 /** Write the notes once, however the meeting ended. */
-async function finish(meeting) {
+function finish(meeting) {
+  meeting.finishing ??= writeNotes(meeting);
+  return meeting.finishing;
+}
+
+async function writeNotes(meeting) {
   if (meeting.markdown) return;
   if (!meeting.notes) {
     try { meeting.notes = await meeting.moderator.finish(); }
@@ -50,7 +55,7 @@ async function finish(meeting) {
 /** Follow the bot through Recall: waiting to be admitted, in the call, gone. */
 async function refreshBot(meeting) {
   if (!meeting.botId || meeting.status === 'ended' || meeting.status === 'failed') return;
-  if (Date.now() - meeting.botCheckedAt < (meeting.status === 'live' ? 10_000 : 3000)) return;
+  if (Date.now() - meeting.botCheckedAt < 3000) return;
   meeting.botCheckedAt = Date.now();
   try {
     const state = await getBotState(meeting.botId);
@@ -60,7 +65,12 @@ async function refreshBot(meeting) {
     }
     if (state.gone) {
       if (meeting.status === 'joining') { meeting.status = 'failed'; meeting.statusText = state.reason || 'Quicken could not join the call.'; }
-      else await finish(meeting); // everyone hung up before anyone pressed End
+      else {
+        // Everyone hung up, so the bot left by itself. Nobody has to press End: show "Wrapping up" and write the notes.
+        if (!meeting.endRequested) console.log('[quicken] the call ended; writing notes');
+        meeting.endRequested = true;
+        void finish(meeting);
+      }
     }
   } catch (error) { console.error('[quicken] bot status check failed:', error.message); }
 }
@@ -113,7 +123,7 @@ const routes = {
       meeting.statusText = '';
       meeting.startedAt = meeting.moderator.startedAt = Date.now();
     }
-    return { config: meeting.config, startedAt: meeting.startedAt, opening: openingLine(meeting.config), ended: meeting.status === 'ended' };
+    return { config: meeting.config, startedAt: meeting.startedAt, ended: meeting.status === 'ended' };
   },
   'POST /api/bot/:id/secret': async () => ({ value: await realtimeSecret() }),
   'POST /api/bot/:id/heard': async ({ meeting, body }) => {
@@ -203,6 +213,10 @@ const server = createServer(async (request, response) => {
     response.writeHead(error.status || 500, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: error.status ? error.message : 'Something went wrong on the server.' }));
   }
 });
+
+// Keep an eye on every bot from here, so a call that simply ends still gets its notes
+// even if the person who sent Quicken has closed the page.
+setInterval(() => { for (const meeting of meetings.values()) void refreshBot(meeting).catch(() => {}); }, 3000).unref();
 
 server.listen(PORT, () => {
   console.log(`Quicken is running at ${PUBLIC_URL}`);

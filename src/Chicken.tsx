@@ -51,8 +51,8 @@ export function Chicken() {
           onHeard: text => void window.quicken.heard(text)
         });
         engine.current = created;
+        // Quicken starts without a word; it speaks only when the meeting needs it.
         await created.start();
-        await say(info.opening, 'open');
       } catch (error) {
         warn(error instanceof Error ? error.message : 'Could not start audio.');
       }

@@ -27,9 +27,8 @@ export function Bot() {
   const engine = useRef<Engine | null>(null);
   const muted = useRef(false);
   const ending = useRef(false);
-  const opening = useRef('');
 
-  async function say(text: string, kind: 'open' | 'steer' | 'close') {
+  async function say(text: string, kind: 'steer' | 'close') {
     const ok = await engine.current?.speak(text);
     if (ok) await api('/spoke', { text, kind }).catch(() => {});
   }
@@ -68,8 +67,8 @@ export function Bot() {
         }
       });
       engine.current = created;
+      // Quicken joins without a word; it speaks only when the meeting needs it.
       await created.start();
-      await say(opening.current, 'open');
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'Could not start audio.');
     }
@@ -79,8 +78,7 @@ export function Bot() {
     let poll: ReturnType<typeof setInterval>;
     void (async () => {
       try {
-        const info = await api<{ opening: string; ended: boolean }>('');
-        opening.current = info.opening;
+        const info = await api<{ ended: boolean }>('');
         if (info.ended) { setStatus('stopped'); return; }
         if (!preview) void start();
         poll = setInterval(async () => {

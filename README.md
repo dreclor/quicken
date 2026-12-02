@@ -1,6 +1,6 @@
 # Quicken 🐔
 
-A moderator that speaks up in your video call. Quicken listens to the meeting, opens it by reading the goal and agenda, interrupts only when the group drifts, leaves a question unanswered, or agrees an action with no owner or date, and closes with a spoken recap. Afterwards you get notes and a transcript as a Markdown file.
+A moderator that speaks up in your video call. Quicken joins quietly, listens to the meeting, interrupts only when the group drifts, leaves a question unanswered, or agrees an action with no owner or date, and closes with a spoken recap. Afterwards you get notes and a transcript as a Markdown file.
 
 There are two ways to run it. Both use the same moderator.
 
@@ -27,7 +27,7 @@ npm run web
 
 It prints a public link to send to people. The link works while the command is running and changes each time. Testers also need the invite code, which is `chicken` unless you set `QUICKEN_INVITE_CODE` in `.env`; capitals don't matter. The command also prints a second link with the code built in (`…/#code=chicken`), which skips the invite field. Notes are also saved in `data/notes`.
 
-In the call, someone clicks **Admit** when Quicken asks to join. Back on the page, **End meeting** makes Quicken speak a recap and leave; the notes then appear on the page. Anyone in the call can also say **“Quicken, leave the call”**: it says a short goodbye, leaves at once without a recap, and the notes still appear on the page.
+In the call, someone clicks **Admit** when Quicken asks to join. If everyone simply hangs up, Quicken leaves too and the notes appear on the page without anyone pressing anything. Back on the page, **End meeting** makes Quicken speak a recap and leave; the notes then appear on the page. Anyone in the call can also say **“Quicken, leave the call”**: it says a short goodbye, leaves at once without a recap, and the notes still appear on the page.
 
 ### A permanent address
 
@@ -60,7 +60,7 @@ Quicken's voice in the meeting ◄─ OpenAI Realtime reads it aloud ◄──�
 - `src/Web.tsx`, `src/Bot.tsx` — the page people use, and the page the bot shows and speaks from in the call.
 - `electron/`, `src/Setup.tsx`, `src/Chicken.tsx` — the Mac app.
 
-Quicken stays quiet for the first 25 seconds after the opening and at least 50 seconds between interruptions. While it talks it stops listening, so it never hears or interrupts itself.
+Quicken says nothing when it joins. It stays quiet for at least the first 25 seconds and at least 50 seconds between interruptions. While it talks it stops listening, so it never hears or interrupts itself.
 
 ## Develop
 
@@ -75,7 +75,7 @@ npm run check    # type-check, build, test
 
 ## Not done yet
 
-- The bot has joined one real Google Meet call: it was admitted, reported speaking its opening and recap, and returned notes. Nobody spoke in that call, so hearing people and steering inside a real call are still unconfirmed. Both work with real audio in a browser tab.
+- The bot has joined real Google Meet calls: it was admitted, was heard speaking, left by itself when the call emptied, and returned notes. Hearing people and steering inside a real call are still unconfirmed. Both work with real audio in a browser tab.
 - Meetings are kept in memory, so a meeting in progress is lost if the server restarts.
 - The Mac app is not notarized, so macOS asks people to confirm before opening it. Headphone mode with BlackHole is untested.
 - The transcript has no speaker names.

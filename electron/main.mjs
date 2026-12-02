@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS, askJson, hasKey, keyWorks, realtimeSecret } from '../core/openai.mjs';
-import { Moderator, notesMarkdown, openingLine, parseAgenda } from '../core/moderator.mjs';
+import { Moderator, notesMarkdown, parseAgenda } from '../core/moderator.mjs';
 import { loadEnv } from '../core/env.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -108,7 +108,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('quicken:start', (_event, input) => start(input));
 
   ipcMain.handle('quicken:meeting', () => meeting && {
-    config: meeting.config, micId: meeting.micId, startedAt: meeting.startedAt, opening: openingLine(meeting.config)
+    config: meeting.config, micId: meeting.micId, startedAt: meeting.startedAt
   });
 
   ipcMain.handle('quicken:secret', () => realtimeSecret());
