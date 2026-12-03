@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Notes } from './Notes';
+import { ReportView } from './Report';
 import type { SavedNotes } from './quicken';
 
 interface Checks { key: boolean; mic: boolean; blackhole: boolean }
@@ -65,7 +66,7 @@ export function Setup() {
     return (
       <main className="setup">
         <header><img src="./chicken.png" alt="" /><div><h1>Meeting notes</h1><p>{notes.file ? 'Saved to Documents/Quicken' : 'Not saved'}</p></div></header>
-        <Notes markdown={notes.markdown} />
+        {notes.report ? <ReportView report={notes.report} /> : <Notes markdown={notes.markdown} />}
         <footer>
           {notes.file && <button onClick={() => window.quicken.reveal(notes.file)}>Show in Finder</button>}
           <button className="primary" onClick={() => setNotes(null)}>New meeting</button>

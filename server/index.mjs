@@ -8,7 +8,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS, askJson, hasKey, realtimeSecret } from '../core/openai.mjs';
-import { LEAVING_LINE, Moderator, askedToLeave, notesMarkdown, parseAgenda } from '../core/moderator.mjs';
+import { LEAVING_LINE, Moderator, askedToLeave, notesMarkdown, notesReport, parseAgenda } from '../core/moderator.mjs';
 import { createBot, getBotState, hasRecall, leaveCall, validMeetingUrl } from './recall.mjs';
 import { loadEnv } from '../core/env.mjs';
 
@@ -43,7 +43,9 @@ async function writeNotes(meeting) {
     catch (error) { console.error('[quicken] notes failed:', error.message); }
   }
   const notes = meeting.notes || { recap: '', summary: 'Notes could not be generated; the transcript is below.', decisions: [], actions: [], openQuestions: [] };
-  meeting.markdown = notesMarkdown(meeting.config, notes, meeting.moderator.transcript, meeting.startedAt, Date.now(), meeting.timeZone);
+  const endedAt = Date.now();
+  meeting.report = notesReport(meeting.config, notes, meeting.moderator.transcript, meeting.startedAt, endedAt, meeting.timeZone);
+  meeting.markdown = notesMarkdown(meeting.config, notes, meeting.moderator.transcript, meeting.startedAt, endedAt, meeting.timeZone);
   meeting.status = 'ended';
   try {
     const folder = path.join(root, 'data', 'notes');
@@ -105,7 +107,7 @@ const routes = {
     return {
       status: meeting.status, statusText: meeting.statusText, goal: meeting.config.goal, minutes: meeting.config.minutes,
       agenda: meeting.config.agenda, agendaIndex: meeting.moderator.agendaIndex, startedAt: meeting.startedAt,
-      lastLine: meeting.lastLine, muted: meeting.moderator.muted, ending: meeting.endRequested, markdown: meeting.markdown
+      lastLine: meeting.lastLine, muted: meeting.moderator.muted, ending: meeting.endRequested, markdown: meeting.markdown, report: meeting.report ?? null
     };
   },
   'POST /api/meetings/:id/mute': ({ meeting, body }) => { meeting.moderator.muted = Boolean(body.muted); return {}; },

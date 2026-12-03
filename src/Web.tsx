@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { Notes } from './Notes';
-import type { AgendaItem } from './quicken';
+import { ReportView } from './Report';
+import type { AgendaItem, Report } from './quicken';
 
 interface Config { needsCode: boolean; openai: boolean; recall: boolean; publicUrl: boolean }
 interface Session { id: string; key: string }
 interface Live {
   status: 'joining' | 'live' | 'ended' | 'failed'; statusText: string; goal: string; minutes: number;
-  agenda: AgendaItem[]; agendaIndex: number; startedAt: number; lastLine: string; muted: boolean; ending: boolean; markdown: string;
+  agenda: AgendaItem[]; agendaIndex: number; startedAt: number; lastLine: string; muted: boolean; ending: boolean; markdown: string; report: Report | null;
 }
 
 async function api<T>(path: string, body?: unknown): Promise<T> {
@@ -100,9 +101,9 @@ export function Web() {
 
   if (session && live?.markdown) {
     return (
-      <main className="setup">
-        {header('Meeting notes', live.goal)}
-        <Notes markdown={live.markdown} />
+      <main className={live.report ? 'setup report-page' : 'setup'}>
+        {header('Meeting notes', live.report ? `${live.report.when} · ${live.report.minutes} min` : live.goal)}
+        {live.report ? <ReportView report={live.report} /> : <Notes markdown={live.markdown} />}
         <footer><button onClick={download}>Download</button><button className="primary" onClick={reset}>New meeting</button></footer>
       </main>
     );

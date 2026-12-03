@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS, askJson, hasKey, keyWorks, realtimeSecret } from '../core/openai.mjs';
-import { Moderator, notesMarkdown, parseAgenda } from '../core/moderator.mjs';
+import { Moderator, notesMarkdown, notesReport, parseAgenda } from '../core/moderator.mjs';
 import { loadEnv } from '../core/env.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -54,14 +54,16 @@ function pushState() {
 async function saveNotes() {
   const { config, moderator, startedAt } = meeting;
   const notes = meeting.notes || { recap: '', summary: 'Notes could not be generated; the transcript is below.', decisions: [], actions: [], openQuestions: [] };
-  const markdown = notesMarkdown(config, notes, moderator.transcript, startedAt, Date.now());
+  const endedAt = Date.now();
+  const markdown = notesMarkdown(config, notes, moderator.transcript, startedAt, endedAt);
+  const report = notesReport(config, notes, moderator.transcript, startedAt, endedAt);
   const folder = path.join(os.homedir(), 'Documents', 'Quicken');
   const stamp = new Date(startedAt).toLocaleString('sv').slice(0, 16).replace(':', '');
   const slug = (config.goal || 'meeting').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'meeting';
   const file = path.join(folder, `${stamp} ${slug}.md`);
   await mkdir(folder, { recursive: true });
   await writeFile(file, markdown);
-  return { file, markdown };
+  return { file, markdown, report };
 }
 
 // A key pasted into the setup screen is kept encrypted with the Mac's keychain.

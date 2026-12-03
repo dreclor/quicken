@@ -56,7 +56,17 @@ const NOTES_SCHEMA = {
   additionalProperties: false,
   properties: {
     recap: { type: 'string' },
+    headline: { type: 'string' },
     summary: { type: 'string' },
+    insights: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: { title: { type: 'string' }, detail: { type: 'string' } },
+        required: ['title', 'detail']
+      }
+    },
     decisions: { type: 'array', items: { type: 'string' } },
     actions: {
       type: 'array',
@@ -69,12 +79,14 @@ const NOTES_SCHEMA = {
     },
     openQuestions: { type: 'array', items: { type: 'string' } }
   },
-  required: ['recap', 'summary', 'decisions', 'actions', 'openQuestions']
+  required: ['recap', 'headline', 'summary', 'insights', 'decisions', 'actions', 'openQuestions']
 };
 
 const NOTES_INSTRUCTIONS = `You write the notes for a meeting moderated by Quicken, from the transcript. The transcript has no speaker names and may contain mis-heard words; lines marked "Quicken:" are the moderator.
 
+- headline: the outcome of the meeting in one plain sentence of at most 14 words, like a newspaper headline. No full stop.
 - summary: 2 to 4 sentences on what was discussed and where it landed.
+- insights: 2 to 4 observations about how the meeting went that the group would find useful afterwards, beyond the list of decisions. For example: what is at risk (a task with no owner, a decision resting on an unchecked assumption), where the time went or where the talk wandered, what was settled quickly, what to do first next. title is 2 to 5 words; detail is one sentence that names the specific thing. Fewer is fine for a very short meeting; none if nothing useful can be said.
 - decisions: only things the group explicitly agreed. A suggestion or a mention is not a decision.
 - actions: only tasks someone took on or was given. owner and due are the name and date as spoken; use "Unassigned" or "No date" when they were not said. Never guess a name.
 - openQuestions: questions that matter and were left without an answer.
@@ -225,7 +237,7 @@ export class Moderator {
     this.ended = true;
     const heardAnything = this.transcript.some(turn => turn.who === 'Meeting');
     if (!heardAnything) {
-      return { recap: "That's the end of the meeting. I didn't catch any discussion to summarise. Thanks, everyone.", summary: 'No discussion was captured.', decisions: [], actions: [], openQuestions: [] };
+      return { recap: "That's the end of the meeting. I didn't catch any discussion to summarise. Thanks, everyone.", headline: 'Nothing was discussed', summary: 'No discussion was captured.', insights: [], decisions: [], actions: [], openQuestions: [] };
     }
     const agenda = this.config.agenda || [];
     const input = [
@@ -271,21 +283,45 @@ export function askedToLeave(text) {
 export const LEAVING_LINE = "Okay, I'm leaving the call. Your notes will be on the Quicken page.";
 
 /**
+ * Everything the notes page shows, as plain data: the model's notes plus what Quicken itself knows
+ * (when the meeting was, how long it ran, when Quicken spoke, the transcript).
+ */
+export function notesReport(config, notes, transcript, startedAt, endedAt, timeZone) {
+  const date = new Date(startedAt);
+  const zone = validZone(timeZone);
+  const list = value => (Array.isArray(value) ? value : []);
+  return {
+    goal: config.goal || 'Meeting',
+    when: `${date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: zone })}, ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: zone })}`,
+    minutes: Math.max(1, Math.round((endedAt - startedAt) / 60_000)),
+    headline: String(notes.headline || '').trim().replace(/\.$/, ''),
+    summary: notes.summary || 'No summary.',
+    insights: list(notes.insights).filter(item => item?.title && item?.detail).slice(0, 4),
+    decisions: list(notes.decisions),
+    actions: list(notes.actions).map(action => ({ task: action.task, owner: action.owner || 'Unassigned', due: action.due || 'No date' })),
+    openQuestions: list(notes.openQuestions),
+    spoke: transcript.filter(turn => turn.who === 'Quicken').map(turn => ({ at: clock(turn.at - startedAt), text: turn.text })),
+    transcript: transcript.map(turn => ({ at: clock(turn.at - startedAt), quicken: turn.who === 'Quicken', text: turn.text }))
+  };
+}
+
+/**
  * The Markdown file saved after the meeting.
  * `timeZone` is the reader's zone (for example "America/Los_Angeles"); without it the computer's own zone is used.
  */
 export function notesMarkdown(config, notes, transcript, startedAt, endedAt, timeZone) {
-  const date = new Date(startedAt);
-  const zone = validZone(timeZone);
+  const report = notesReport(config, notes, transcript, startedAt, endedAt, timeZone);
   const lines = [
-    `# ${config.goal || 'Meeting'}`,
+    `# ${report.goal}`,
     '',
-    `${date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: zone })}, ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: zone })} · ${Math.max(1, Math.round((endedAt - startedAt) / 60_000))} min · moderated by Quicken`,
+    `${report.when} · ${report.minutes} min · moderated by Quicken`,
     '',
+    ...(report.headline ? [`**${report.headline}**`, ''] : []),
     '## Summary',
     '',
     notes.summary || 'No summary.',
     '',
+    ...(report.insights.length ? ['## Insights', '', ...report.insights.map(item => `- **${item.title}:** ${item.detail}`), ''] : []),
     '## Decisions',
     '',
     ...(notes.decisions.length ? notes.decisions.map(item => `- ${item}`) : ['None recorded.']),
@@ -300,6 +336,7 @@ export function notesMarkdown(config, notes, transcript, startedAt, endedAt, tim
     '',
     ...(notes.openQuestions.length ? notes.openQuestions.map(item => `- ${item}`) : ['None recorded.']),
     '',
+    ...(report.spoke.length ? ['## When Quicken spoke', '', ...report.spoke.map(line => `- **${line.at}** ${line.text}`), ''] : []),
     '## Transcript',
     '',
     ...(transcript.length

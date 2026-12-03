@@ -1,7 +1,17 @@
 export interface AgendaItem { title: string; minutes: number | null }
 export interface MeetingConfig { goal: string; minutes: number; agenda: AgendaItem[] }
 export interface MeetingInfo { config: MeetingConfig; micId: string; startedAt: number }
-export interface SavedNotes { file: string; markdown: string }
+/** The finished meeting, ready to show (built by notesReport in core/moderator.mjs). */
+export interface Report {
+  goal: string; when: string; minutes: number; headline: string; summary: string;
+  insights: { title: string; detail: string }[];
+  decisions: string[];
+  actions: { task: string; owner: string; due: string }[];
+  openQuestions: string[];
+  spoke: { at: string; text: string }[];
+  transcript: { at: string; quicken: boolean; text: string }[];
+}
+export interface SavedNotes { file: string; markdown: string; report?: Report }
 
 declare global {
   interface Window {

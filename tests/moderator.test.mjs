@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Moderator, notesMarkdown, parseAgenda, askedToLeave, heyQuicken } from '../core/moderator.mjs';
+import { Moderator, notesMarkdown, notesReport, parseAgenda, askedToLeave, heyQuicken } from '../core/moderator.mjs';
 
 const config = { goal: 'Pick a launch date', minutes: 30, agenda: parseAgenda('Beta status - 10\nLaunch date - 15') };
 
@@ -170,5 +170,23 @@ describe('notesMarkdown', () => {
     expect(text).toContain('**01:01** March 14 then');
     expect(text).toContain('**01:10 Quicken** Who tells customers?');
     expect(text).toMatch(/## Open questions\n\nNone recorded\./);
+  });
+
+  it('builds the summary page data, with insights and the lines Quicken spoke', () => {
+    const notes = { recap: '', headline: 'Launch set for March 14.', summary: 'We picked a date.', insights: [{ title: 'One loose end', detail: 'Nobody owns the customer email.' }], decisions: ['Launch on March 14'], actions: [{ task: 'Tell customers', owner: '', due: '' }], openQuestions: [] };
+    const report = notesReport(config, notes, [{ at: 61_000, who: 'Meeting', text: 'March 14 then' }, { at: 70_000, who: 'Quicken', text: 'Who tells customers?' }], 0, 600_000);
+    expect(report.headline).toBe('Launch set for March 14');
+    expect(report.minutes).toBe(10);
+    expect(report.actions).toEqual([{ task: 'Tell customers', owner: 'Unassigned', due: 'No date' }]);
+    expect(report.spoke).toEqual([{ at: '01:10', text: 'Who tells customers?' }]);
+    expect(report.transcript[1]).toEqual({ at: '01:10', quicken: true, text: 'Who tells customers?' });
+    const text = notesMarkdown(config, notes, [], 0, 600_000);
+    expect(text).toContain('- **One loose end:** Nobody owns the customer email.');
+  });
+
+  it('copes with notes written before insights existed', () => {
+    const report = notesReport(config, { summary: 'x', decisions: [], actions: [], openQuestions: [] }, [], 0, 60_000);
+    expect(report.insights).toEqual([]);
+    expect(report.headline).toBe('');
   });
 });
