@@ -27,7 +27,7 @@ npm run web
 
 It prints a public link to send to people. The link works while the command is running and changes each time. Testers also need the invite code, which is `chicken` unless you set `QUICKEN_INVITE_CODE` in `.env`; capitals don't matter. The command also prints a second link with the code built in (`…/#code=chicken`), which skips the invite field. Notes are also saved in `data/notes`.
 
-In the call, someone clicks **Admit** when Quicken asks to join. If everyone simply hangs up, Quicken leaves too and the notes appear on the page without anyone pressing anything. Back on the page, **End meeting** makes Quicken speak a recap and leave; the notes then appear on the page. Anyone in the call can also say **“Quicken, leave the call”**: it says a short goodbye, leaves at once without a recap, and the notes still appear on the page.
+In the call, someone clicks **Admit** when Quicken asks to join. If everyone simply hangs up, Quicken leaves too and the notes appear on the page without anyone pressing anything. Back on the page, **End meeting** makes Quicken speak a recap and leave; the notes then appear on the page. Anyone in the call can say **“Hey Quicken”** followed by a question about the meeting so far (“Hey Quicken, what did we decide about the date?”) and it answers out loud from the transcript, or says the topic has not come up. Anyone can also say **“Quicken, leave the call”**: it says a short goodbye, leaves at once without a recap, and the notes still appear on the page.
 
 ### A permanent address
 

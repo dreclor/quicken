@@ -28,7 +28,7 @@ export function Chicken() {
   const engine = useRef<Engine | null>(null);
   const mutedRef = useRef(false);
 
-  async function say(text: string, kind: 'open' | 'steer' | 'close') {
+  async function say(text: string, kind: 'steer' | 'answer' | 'close') {
     setLine(text);
     const ok = await engine.current?.speak(text);
     if (ok) await window.quicken.spoke({ text, kind });
@@ -36,7 +36,7 @@ export function Chicken() {
 
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 1000);
-    const offSay = window.quicken.onSay(({ text }) => { if (!mutedRef.current) void say(text, 'steer'); });
+    const offSay = window.quicken.onSay(({ text, kind }) => { if (!mutedRef.current) void say(text, kind); });
     const offState = window.quicken.onState(state => setAgendaIndex(state.agendaIndex));
     void (async () => {
       const info = await window.quicken.meeting();

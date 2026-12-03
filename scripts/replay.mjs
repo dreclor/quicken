@@ -31,7 +31,7 @@ const script = [
 ];
 
 let now = 0;
-const ask = ({ kind, ...rest }) => kind === 'live'
+const ask = ({ kind, ...rest }) => kind !== 'notes'
   ? askJson({ model: MODELS.live, maxTokens: 200, fast: true, ...rest })
   : askJson({ model: MODELS.notes, maxTokens: 6000, fast: false, timeoutMs: 90_000, ...rest });
 const moderator = new Moderator(config, ask, { now: () => now });

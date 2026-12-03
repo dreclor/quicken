@@ -25,9 +25,9 @@ const token = () => randomBytes(18).toString('base64url');
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
 function ask({ kind, instructions, input, schema }) {
-  return kind === 'live'
-    ? askJson({ model: MODELS.live, instructions, input, schema, maxTokens: 200, fast: true, timeoutMs: 15_000 })
-    : askJson({ model: MODELS.notes, instructions, input, schema, maxTokens: 6000, fast: false, timeoutMs: 90_000 });
+  return kind === 'notes'
+    ? askJson({ model: MODELS.notes, instructions, input, schema, maxTokens: 6000, fast: false, timeoutMs: 90_000 })
+    : askJson({ model: MODELS.live, instructions, input, schema, maxTokens: kind === 'answer' ? 300 : 200, fast: true, timeoutMs: 15_000 });
 }
 
 /** Write the notes once, however the meeting ended. */
@@ -134,6 +134,16 @@ const routes = {
       meeting.endRequested = true;
       console.log('[quicken] asked to leave the call');
       return { say: null, leave: LEAVING_LINE, agendaIndex: meeting.moderator.agendaIndex };
+    }
+    // "Hey Quicken, …": answer the question instead of running the usual check.
+    const question = meeting.moderator.addressed(text);
+    if (question !== null) {
+      let answer = null;
+      if (question && !meeting.moderator.muted) {
+        try { answer = await meeting.moderator.answer(question); }
+        catch (error) { console.error('[quicken] answer failed:', error.message); answer = "Sorry, I couldn't work that out just now."; }
+      }
+      return { say: answer, kind: 'answer', agendaIndex: meeting.moderator.agendaIndex };
     }
     let say = null;
     try { say = await meeting.moderator.consider(); } catch (error) { console.error('[quicken] live check failed:', error.message); }

@@ -18,7 +18,7 @@ declare global {
       reveal(file: string): Promise<void>;
       open(link: 'microphone' | 'systemAudio' | 'blackhole' | 'openaiKeys'): Promise<void>;
       saveKey(key: string): Promise<boolean>;
-      onSay(handler: (line: { text: string; kind: 'steer' }) => void): () => void;
+      onSay(handler: (line: { text: string; kind: 'steer' | 'answer' }) => void): () => void;
       onState(handler: (state: { agendaIndex: number }) => void): () => void;
       onNotes(handler: (notes: SavedNotes) => void): () => void;
     };

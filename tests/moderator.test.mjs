@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Moderator, notesMarkdown, parseAgenda, askedToLeave } from '../core/moderator.mjs';
+import { Moderator, notesMarkdown, parseAgenda, askedToLeave, heyQuicken } from '../core/moderator.mjs';
 
 const config = { goal: 'Pick a launch date', minutes: 30, agenda: parseAgenda('Beta status - 10\nLaunch date - 15') };
 
@@ -116,6 +116,39 @@ describe('askedToLeave', () => {
     for (const said of ['I have to leave the call in five minutes.', 'Quicken, don’t leave yet.', 'Should we ask Quicken to stay?', 'Quicken, what is next on the agenda?', 'Let us leave that for next week.', '',
       'I think Quicken is useful and when the meeting is over we will all leave together and go for lunch at the new place'])
       expect(askedToLeave(said), said).toBe(false);
+  });
+});
+
+describe('Hey Quicken', () => {
+  it('picks out the question, including misheard names', () => {
+    expect(heyQuicken('Hey Quicken, what did we decide about the launch date?')).toBe('what did we decide about the launch date?');
+    expect(heyQuicken('So, hey Quiggin who is booking the room')).toBe('who is booking the room');
+    expect(heyQuicken('Hey, Quicken.')).toBe('');
+  });
+  it('ignores talk that does not say "Hey Quicken"', () => {
+    for (const said of ['Quicken, what did we decide?', 'Hey Maya, what did we decide?', 'I think Quicken is listening', 'We had chicken for lunch', ''])
+      expect(heyQuicken(said), said).toBe(null);
+  });
+  it('takes the next thing said as the question after a bare "Hey Quicken"', () => {
+    let now = 0;
+    const moderator = new Moderator(config, async () => ({}), { now: () => now });
+    expect(moderator.addressed('Hey Quicken.')).toBe('');
+    now += 3000;
+    expect(moderator.addressed('What is next on the agenda?')).toBe('What is next on the agenda?');
+    expect(moderator.addressed('And another thing entirely')).toBe(null);
+    expect(moderator.addressed('Hey Quicken')).toBe('');
+    now += 60_000; // too late: this is ordinary conversation again
+    expect(moderator.addressed('Anyway, back to the budget')).toBe(null);
+  });
+  it('answers from the whole transcript', async () => {
+    const calls = [];
+    const moderator = new Moderator(config, async call => { calls.push(call); return { say: 'You agreed on March 14.' }; });
+    moderator.heard('Let us launch on March 14 then.');
+    moderator.heard('Hey Quicken, when are we launching?');
+    expect(await moderator.answer('when are we launching?')).toBe('You agreed on March 14.');
+    expect(calls[0].kind).toBe('answer');
+    expect(calls[0].input).toContain('Let us launch on March 14 then.');
+    expect(calls[0].input).toContain('The question: when are we launching?');
   });
 });
 

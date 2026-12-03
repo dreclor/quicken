@@ -28,7 +28,7 @@ export function Bot() {
   const muted = useRef(false);
   const ending = useRef(false);
 
-  async function say(text: string, kind: 'steer' | 'close') {
+  async function say(text: string, kind: 'steer' | 'answer' | 'close') {
     const ok = await engine.current?.speak(text);
     if (ok) await api('/spoke', { text, kind }).catch(() => {});
   }
@@ -60,10 +60,10 @@ export function Bot() {
         onStatus: setStatus,
         onHeard: async text => {
           if (ending.current) return;
-          const reply = await api<{ say: string | null; leave?: string; agendaIndex: number }>('/heard', { text }).catch(() => null);
+          const reply = await api<{ say: string | null; kind?: 'answer'; leave?: string; agendaIndex: number }>('/heard', { text }).catch(() => null);
           if (!reply) return;
           if (reply.leave) { void leave(reply.leave); return; }
-          if (reply.say && !muted.current && !ending.current) void say(reply.say, 'steer');
+          if (reply.say && !muted.current && !ending.current) void say(reply.say, reply.kind ?? 'steer');
         }
       });
       engine.current = created;

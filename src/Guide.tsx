@@ -86,7 +86,7 @@ const STEPS: { title: string; text: string; scene: ReactNode }[] = [
   },
   {
     title: 'It speaks only when it helps',
-    text: 'Most of the time it just listens. It speaks up when the talk drifts, a question is left hanging, or a task has no owner or date.',
+    text: 'Most of the time it just listens. It speaks up when the talk drifts, a question is left hanging, or a task has no owner or date. You can also say “Hey Quicken” and ask about anything said so far.',
     scene: (
       <>
         <Call quicken="here" speakingAt={3} />

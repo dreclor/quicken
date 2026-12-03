@@ -41,9 +41,9 @@ function openChicken() {
 }
 
 function ask({ kind, instructions, input, schema }) {
-  return kind === 'live'
-    ? askJson({ model: MODELS.live, instructions, input, schema, maxTokens: 200, fast: true, timeoutMs: 15_000 })
-    : askJson({ model: MODELS.notes, instructions, input, schema, maxTokens: 6000, fast: false, timeoutMs: 90_000 });
+  return kind === 'notes'
+    ? askJson({ model: MODELS.notes, instructions, input, schema, maxTokens: 6000, fast: false, timeoutMs: 90_000 })
+    : askJson({ model: MODELS.live, instructions, input, schema, maxTokens: kind === 'answer' ? 300 : 200, fast: true, timeoutMs: 15_000 });
 }
 
 function pushState() {
@@ -119,6 +119,14 @@ app.whenReady().then(async () => {
     current.moderator.heard(text);
     console.log('[heard]', text);
     try {
+      // "Hey Quicken, …": answer the question instead of running the usual check.
+      const question = current.moderator.addressed(text);
+      if (question !== null) {
+        const answer = question && !current.moderator.muted ? await current.moderator.answer(question) : null;
+        if (answer) console.log('[answer]', answer);
+        if (answer && meeting === current) chickenWindow?.webContents.send('quicken:say', { text: answer, kind: 'answer' });
+        return;
+      }
       const say = await current.moderator.consider();
       pushState();
       if (say) console.log('[steer]', say);
