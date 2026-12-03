@@ -52,7 +52,8 @@ export function realtimeSession() {
     audio: {
       input: {
         transcription: { model: MODELS.transcribe, language: process.env.QUICKEN_LANGUAGE || 'en', prompt: 'A work meeting moderated by an assistant called Quicken.' },
-        turn_detection: { type: 'semantic_vad', create_response: false, interrupt_response: false }
+        // 'high' ends a turn about a second after someone stops; the default waited up to 3.5 s after a statement.
+        turn_detection: { type: 'semantic_vad', eagerness: 'high', create_response: false, interrupt_response: false }
       },
       output: { voice: VOICE }
     }

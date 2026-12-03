@@ -60,7 +60,7 @@ Quicken's voice in the meeting ◄─ OpenAI Realtime reads it aloud ◄──�
 - `src/Web.tsx`, `src/Bot.tsx` — the page people use, and the page the bot shows and speaks from in the call.
 - `electron/`, `src/Setup.tsx`, `src/Chicken.tsx` — the Mac app.
 
-Quicken says nothing when it joins. It stays quiet for at least the first 25 seconds and at least 50 seconds between interruptions. While it talks it stops listening, so it never hears or interrupts itself.
+Quicken says nothing when it joins. It stays quiet for the first 10 seconds and leaves at least 20 seconds between interruptions. Otherwise it cuts in as soon as it sees drift, a skipped question, or a task with no owner or date, rather than waiting to see whether the group sorts it out. While it talks it stops listening, so it never hears or interrupts itself.
 
 ## Develop
 

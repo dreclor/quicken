@@ -2,8 +2,8 @@
 // Pure logic. The model call is passed in, so tests can run without a network.
 
 export const DEFAULTS = {
-  quietStartMs: 25_000,   // stay silent while people settle in
-  minGapMs: 50_000,       // never steer twice in quick succession
+  quietStartMs: 10_000,   // stay silent while people settle in
+  minGapMs: 20_000,       // never steer twice in quick succession
   minWords: 4,            // ignore "yeah", "ok", coughs
   recentTurns: 30,        // how much of the conversation the live check reads
   questionWaitMs: 12_000  // after a bare "Hey Quicken", how long the next thing said counts as the question
@@ -36,12 +36,12 @@ const LIVE_SCHEMA = {
   required: ['speak', 'reason', 'say', 'agendaIndex']
 };
 
-const LIVE_INSTRUCTIONS = `You are the judgment of Quicken, an AI moderator who speaks out loud in a live video meeting. Everyone hears what you say, so interrupting has a cost. Decide whether Quicken should speak right now.
+const LIVE_INSTRUCTIONS = `You are the judgment of Quicken, an AI moderator who speaks out loud in a live video meeting. Quicken is expected to cut in: when one of the things below happens, speak up straight away, even if people are mid-flow. Do not wait politely to see whether the group fixes it themselves. Decide whether Quicken should speak right now.
 
-Stay silent (speak=false) for almost every turn. Speak only when one of these is clearly true:
-- drift: for several turns in a row the group has been on something unrelated to the goal and the current agenda item. A short tangent or a joke is not drift.
-- unanswered_question: a question that matters to the outcome was asked, people had a real chance to answer, and the conversation moved on without an answer. A question asked in the last turn or two is not unanswered yet.
-- missing_owner_or_date: the group agreed to do something concrete but nobody was named to do it, or it has no date, and they are moving on.
+Stay silent (speak=false) when the meeting is on track. Speak as soon as one of these is true:
+- drift: the last two turns are both about something unrelated to the goal and the current agenda item. A single aside or joke is not drift; a second turn that picks it up is.
+- unanswered_question: a question that matters to the outcome was asked and the next turn talks about something else instead of answering it. A question in the very last turn is not unanswered yet.
+- missing_owner_or_date: someone said a concrete task needs doing and the next turn neither names who will do it nor gives a date. Ask right then; do not wait for them to move on.
 
 Rules:
 - Never repeat or rephrase something in "Quicken already said". If Quicken raised it and the group chose to move on, let it go.
